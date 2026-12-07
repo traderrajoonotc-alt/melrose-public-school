@@ -32,7 +32,8 @@ function App() {
   const [updateReady, setUpdateReady] = useState(false)
   const [applyUpdate, setApplyUpdate] = useState(null)
   const [student, setStudent] = useState({ name: '', roll: '', father: '', className: '8th', session: '2026-27', term: 'Annual' })
-  const [marks, setMarks] = useState(() => Object.fromEntries(defaultSubjects.map((subject) => [subject, ''])))
+  const [marks, setMarks] = useState(() => Object.fromEntries(defaultSubjects.map((subject) => [subject, { mid: '', final: '', midTotal: 100, finalTotal: 100 } ])))
+  const [extraMarks, setExtraMarks] = useState({ learningObtained: '', learningTotal: 300, attendanceObtained: '', attendanceTotal: 138, activitiesObtained: '', activitiesTotal: 300, presentDays: '', absentDays: '', totalDays: '' })
   const [savedResults, setSavedResults] = useState(() => {
     try { return JSON.parse(localStorage.getItem('melrose-results') || '[]') } catch { return [] }
   })
@@ -63,33 +64,58 @@ function App() {
 
   const closeMenu = () => setMenuOpen(false)
 
-  const updateMark = (subject, value) => {
-    const number = value === '' ? '' : Math.min(100, Math.max(0, Number(value)))
-    setMarks((current) => ({ ...current, [subject]: number }))
+  const updateMark = (subject, term, value, field = 'obtained') => {
+    setMarks((current) => ({
+      ...current,
+      [subject]: {
+        ...current[subject],
+        [field === 'obtained' ? term : `${term}Total`]: value === '' ? '' : Math.max(0, Number(value)),
+      },
+    }))
   }
 
   const saveResult = (event) => {
     event.preventDefault()
     if (!student.name.trim() || !student.roll.trim()) return
 
-    const subjects = defaultSubjects.map((subject) => ({
-      name: subject,
-      obtained: Number(marks[subject] || 0),
-      total: 100,
-    }))
+    const subjects = defaultSubjects.map((subject) => {
+      const item = marks[subject]
+      const mid = Number(item.mid || 0)
+      const final = Number(item.final || 0)
+      const midTotal = Number(item.midTotal || 100)
+      const finalTotal = Number(item.finalTotal || 100)
+      return { name: subject, mid, final, midTotal, finalTotal, obtained: mid + final, total: midTotal + finalTotal }
+    })
+
     const obtained = subjects.reduce((sum, item) => sum + item.obtained, 0)
-    const total = subjects.length * 100
-    const percentage = (obtained / total) * 100
+    const total = subjects.reduce((sum, item) => sum + item.total, 0)
+    const percentage = total ? (obtained / total) * 100 : 0
     const grade = getGrade(percentage)
+
+    const present = Number(extraMarks.presentDays || 0)
+    const absent = Number(extraMarks.absentDays || 0)
+    const totalDays = Number(extraMarks.totalDays || present + absent)
+    const attendance = totalDays ? `${((present / totalDays) * 100).toFixed(1)}%` : '0%'
+
+    const consolidated = {
+      learning: { obtained: Number(extraMarks.learningObtained || 0), total: Number(extraMarks.learningTotal || 300) },
+      attendance: { obtained: Number(extraMarks.attendanceObtained || 0), total: Number(extraMarks.attendanceTotal || 138) },
+      activities: { obtained: Number(extraMarks.activitiesObtained || 0), total: Number(extraMarks.activitiesTotal || 300) },
+    }
+
     const record = {
       id: `${Date.now()}-${student.roll}`,
       ...student,
       subjects,
+      consolidated,
       obtained,
       total,
       percentage: Number(percentage.toFixed(2)),
       ...grade,
-      attendance: '95%',
+      attendance,
+      presentDays: present,
+      absentDays: absent,
+      totalDays,
       savedAt: new Date().toISOString(),
     }
 
@@ -228,8 +254,18 @@ function App() {
                   <label>Session<input value={student.session} onChange={(event) => setStudent({ ...student, session: event.target.value })} /></label>
                   <label>Term<select value={student.term} onChange={(event) => setStudent({ ...student, term: event.target.value })}><option>Mid Term</option><option>Annual</option><option>First Term</option><option>Second Term</option></select></label>
                 </div>
+                <div className="consolidated-marks">
+                  <h4>Consolidated Assessment</h4>
+                  <div className="consolidated-grid">
+                    <label>Learning Assessment<input type="number" min="0" value={extraMarks.learningObtained} onChange={(e) => setExtraMarks({ ...extraMarks, learningObtained: e.target.value })} placeholder="Obtained" /><input type="number" min="1" value={extraMarks.learningTotal} onChange={(e) => setExtraMarks({ ...extraMarks, learningTotal: e.target.value })} /></label>
+                    <label>Yearly Attendance<input type="number" min="0" value={extraMarks.attendanceObtained} onChange={(e) => setExtraMarks({ ...extraMarks, attendanceObtained: e.target.value })} placeholder="Obtained" /><input type="number" min="1" value={extraMarks.attendanceTotal} onChange={(e) => setExtraMarks({ ...extraMarks, attendanceTotal: e.target.value })} /></label>
+                    <label>Activities<input type="number" min="0" value={extraMarks.activitiesObtained} onChange={(e) => setExtraMarks({ ...extraMarks, activitiesObtained: e.target.value })} placeholder="Obtained" /><input type="number" min="1" value={extraMarks.activitiesTotal} onChange={(e) => setExtraMarks({ ...extraMarks, activitiesTotal: e.target.value })} /></label>
+                  </div>
+                  <h4>Attendance Days</h4>
+                  <div className="attendance-grid"><label>Present Days<input type="number" min="0" value={extraMarks.presentDays} onChange={(e) => setExtraMarks({ ...extraMarks, presentDays: e.target.value })} /></label><label>Absent Days<input type="number" min="0" value={extraMarks.absentDays} onChange={(e) => setExtraMarks({ ...extraMarks, absentDays: e.target.value })} /></label><label>Total Days<input type="number" min="1" value={extraMarks.totalDays} onChange={(e) => setExtraMarks({ ...extraMarks, totalDays: e.target.value })} /></label></div>
+                </div>
                 <div className="marks-grid">
-                  {defaultSubjects.map((subject) => <label key={subject}>{subject}<input type="number" min="0" max="100" value={marks[subject]} onChange={(event) => updateMark(subject, event.target.value)} placeholder="0" /></label>)}
+                  {defaultSubjects.map((subject) => <div className="subject-marks" key={subject}><strong>{subject}</strong><div><label>Mid Obtained<input type="number" min="0" value={marks[subject].mid} onChange={(e) => updateMark(subject, 'mid', e.target.value)} /></label><label>Mid Total<input type="number" min="1" value={marks[subject].midTotal} onChange={(e) => updateMark(subject, 'mid', e.target.value, 'total')} /></label><label>Final Obtained<input type="number" min="0" value={marks[subject].final} onChange={(e) => updateMark(subject, 'final', e.target.value)} /></label><label>Final Total<input type="number" min="1" value={marks[subject].finalTotal} onChange={(e) => updateMark(subject, 'final', e.target.value, 'total')} /></label></div></div>)}
                 </div>
                 <button className="button dark result-save" type="submit">Save & Generate Result</button>
               </form>
@@ -247,7 +283,8 @@ function App() {
               <div className="report-card" id="report-card">
                 <header className="report-header"><img src="/melrose-logo.svg" alt="Melrose Public School crest" /><div><h3>Melrose Public School</h3><p>Innovating Education</p></div><div className="report-term"><span>{selectedResult.term}</span><strong>Result Card</strong></div></header>
                 <div className="report-meta"><div><span>Student Name</span><strong>{selectedResult.name}</strong></div><div><span>Roll Number</span><strong>{selectedResult.roll}</strong></div><div><span>Father's Name</span><strong>{selectedResult.father || '—'}</strong></div><div><span>Class</span><strong>{selectedResult.className}</strong></div><div><span>Session</span><strong>{selectedResult.session}</strong></div></div>
-                <table className="report-table"><thead><tr><th>Subject</th><th>Obtained</th><th>Total</th><th>Percentage</th><th>Remarks</th></tr></thead><tbody>{selectedResult.subjects.map((item) => { const subjectPercent = (item.obtained / item.total) * 100; return <tr key={item.name}><td>{item.name}</td><td>{item.obtained}</td><td>{item.total}</td><td>{subjectPercent.toFixed(1)}%</td><td>{getGrade(subjectPercent).remarks}</td></tr> })}</tbody></table>
+                <table className="consolidated-table"><thead><tr><th>Assessment</th><th>Total</th><th>Obtained</th><th>Percentage</th></tr></thead><tbody>{[['Learning Assessment', selectedResult.consolidated.learning], ['Yearly Attendance', selectedResult.consolidated.attendance], ['Activities', selectedResult.consolidated.activities]].map(([label, value]) => <tr key={label}><td>{label}</td><td>{value.total}</td><td>{value.obtained}</td><td>{value.total ? ((value.obtained/value.total)*100).toFixed(1) : '0'}%</td></tr>)}</tbody></table>
+                <table className="report-table"><thead><tr><th>Subject</th><th>Mid Term</th><th>Final Term</th><th>Obtained</th><th>Total</th><th>Percentage</th><th>Remarks</th></tr></thead><tbody>{selectedResult.subjects.map((item) => { const subjectPercent = item.total ? (item.obtained / item.total) * 100 : 0; return <tr key={item.name}><td>{item.name}</td><td>{item.mid}/{item.midTotal}</td><td>{item.final}/{item.finalTotal}</td><td>{item.obtained}</td><td>{item.total}</td><td>{subjectPercent.toFixed(1)}%</td><td>{getGrade(subjectPercent).remarks}</td></tr> })}</tbody></table>
                 <div className="report-summary"><div><span>Grand Total</span><strong>{selectedResult.obtained} / {selectedResult.total}</strong></div><div><span>Percentage</span><strong>{selectedResult.percentage}%</strong></div><div><span>Grade</span><strong>{selectedResult.grade}</strong></div><div><span>Attendance</span><strong>{selectedResult.attendance}</strong></div></div>
                 <footer className="report-footer"><span>Class Teacher's Sign</span><span>Principal's Sign</span></footer>
               </div>
