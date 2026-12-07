@@ -19,4 +19,6 @@ Build a polished, responsive school website for Melrose Public School using Vite
 - Keep the design modern, accessible, and mobile-friendly.
 - Use semantic HTML and reusable React components.
 - Avoid external media dependencies where possible.
+- Maintain offline PWA caching and update behavior.
+- Deploy production patches through the GitHub Actions Pages workflow.
 - Update this checklist as work progresses.
