@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 320">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%"><stop offset="0" stop-color="#2e78b7"/><stop offset="1" stop-color="#103c78"/></radialGradient>
+  </defs>
+  <path d="M140 12 238 48v86c0 78-45 128-98 158-53-30-98-80-98-158V48z" fill="#10294f" stroke="#d8a52b" stroke-width="8"/>
+  <path d="M140 28 226 59v72c0 69-39 112-86 140-47-28-86-71-86-140V59z" fill="url(#bg)"/>
+  <path d="M140 84c-8 18-5 31 7 43-18-3-24-17-18-35-18 17-14 35 2 49-16 5-30-2-36-17 8 31 31 43 45 44 17 0 37-12 45-44-9 15-23 22-36 17 16-14 20-32 2-49 6 18 0 32-18 35 12-12 15-25 7-43z" fill="#fff" stroke="#dbe8ef" stroke-width="2"/>
+  <path d="M140 136v83M123 166h34M123 181h34" fill="none" stroke="#f1ba32" stroke-width="5"/>
+  <path d="M119 151h42l-6 20h-30z" fill="#f4bc32"/>
+  <path d="M99 227c15-14 31-18 41-18 20 0 38 9 48 20l-9 18H99z" fill="#e9eef1"/>
+  <path d="M91 246h98l-49 30z" fill="#fff" stroke="#10294f" stroke-width="4"/>
+  <text x="140" y="306" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="24" fill="#fff">MELROSE</text>
+</svg>

@@ -13,12 +13,31 @@ const news = [
   { label: 'COMMUNITY', title: 'Families come together for our annual food drive', date: 'November 15, 2026' },
 ]
 
+const defaultSubjects = ['English', 'Urdu', 'Mathematics', 'Science', 'Islamiyat', 'Computer', 'Social Studies', 'General Knowledge']
+
+const getGrade = (percentage) => {
+  if (percentage >= 90) return { grade: 'A+', remarks: 'Outstanding' }
+  if (percentage >= 75) return { grade: 'A', remarks: 'Excellent' }
+  if (percentage >= 60) return { grade: 'B', remarks: 'Very Good' }
+  if (percentage >= 50) return { grade: 'C', remarks: 'Good' }
+  if (percentage >= 40) return { grade: 'D', remarks: 'Satisfactory' }
+  if (percentage >= 35) return { grade: 'E', remarks: 'Needs Improvement' }
+  return { grade: 'F', remarks: 'Fail' }
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
   const [offlineReady, setOfflineReady] = useState(false)
   const [updateReady, setUpdateReady] = useState(false)
   const [applyUpdate, setApplyUpdate] = useState(null)
+  const [student, setStudent] = useState({ name: '', roll: '', father: '', className: '8th', session: '2026-27', term: 'Annual' })
+  const [marks, setMarks] = useState(() => Object.fromEntries(defaultSubjects.map((subject) => [subject, ''])))
+  const [savedResults, setSavedResults] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('melrose-results') || '[]') } catch { return [] }
+  })
+  const [selectedResult, setSelectedResult] = useState(null)
+  const [search, setSearch] = useState('')
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true)
@@ -44,6 +63,53 @@ function App() {
 
   const closeMenu = () => setMenuOpen(false)
 
+  const updateMark = (subject, value) => {
+    const number = value === '' ? '' : Math.min(100, Math.max(0, Number(value)))
+    setMarks((current) => ({ ...current, [subject]: number }))
+  }
+
+  const saveResult = (event) => {
+    event.preventDefault()
+    if (!student.name.trim() || !student.roll.trim()) return
+
+    const subjects = defaultSubjects.map((subject) => ({
+      name: subject,
+      obtained: Number(marks[subject] || 0),
+      total: 100,
+    }))
+    const obtained = subjects.reduce((sum, item) => sum + item.obtained, 0)
+    const total = subjects.length * 100
+    const percentage = (obtained / total) * 100
+    const grade = getGrade(percentage)
+    const record = {
+      id: `${Date.now()}-${student.roll}`,
+      ...student,
+      subjects,
+      obtained,
+      total,
+      percentage: Number(percentage.toFixed(2)),
+      ...grade,
+      attendance: '95%',
+      savedAt: new Date().toISOString(),
+    }
+
+    const updated = [record, ...savedResults]
+    setSavedResults(updated)
+    localStorage.setItem('melrose-results', JSON.stringify(updated))
+    setSelectedResult(record)
+  }
+
+  const deleteResult = (id) => {
+    const updated = savedResults.filter((record) => record.id !== id)
+    setSavedResults(updated)
+    localStorage.setItem('melrose-results', JSON.stringify(updated))
+    if (selectedResult?.id === id) setSelectedResult(null)
+  }
+
+  const filteredResults = savedResults.filter((record) =>
+    `${record.name} ${record.roll} ${record.className}`.toLowerCase().includes(search.toLowerCase())
+  )
+
   return (
     <>
       {!isOnline && <div className="status-banner offline">Offline mode — Melrose content remains available.</div>}
@@ -58,7 +124,7 @@ function App() {
         </div>
         <nav className="navbar container" aria-label="Main navigation">
           <a className="brand" href="#top" onClick={closeMenu}>
-            <span className="crest">M</span>
+            <img className="crest" src="/melrose-logo.svg" alt="Melrose Public School crest" />
             <span><strong>Melrose</strong><small>Public School</small></span>
           </a>
           <button className="menu-button" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>☰</button>
@@ -66,6 +132,7 @@ function App() {
             <a href="#academics" onClick={closeMenu}>Academics</a>
             <a href="#admissions" onClick={closeMenu}>Admissions</a>
             <a href="#student-life" onClick={closeMenu}>Student Life</a>
+            <a href="#results" onClick={closeMenu}>Results</a>
             <a href="#news" onClick={closeMenu}>News & Events</a>
             <a className="nav-cta" href="#contact" onClick={closeMenu}>Inquire Now</a>
           </div>
@@ -144,6 +211,48 @@ function App() {
               <article className="life-card arts"><div className="card-art">♪</div><div><span>PERFORMING ARTS</span><h3>Creative confidence takes center stage</h3></div></article>
               <article className="life-card clubs"><div className="card-art">✦</div><div><span>CLUBS & LEADERSHIP</span><h3>Follow passions. Build community.</h3></div></article>
             </div>
+          </div>
+        </section>
+
+        <section className="section result-section" id="results">
+          <div className="container">
+            <div className="section-heading"><div><p className="eyebrow">Student Records</p><h2>Result Management</h2></div></div>
+            <div className="result-layout">
+              <form className="result-form" onSubmit={saveResult}>
+                <h3>Enter Student Result</h3>
+                <div className="student-fields">
+                  <label>Student Name<input required value={student.name} onChange={(event) => setStudent({ ...student, name: event.target.value })} placeholder="Student full name" /></label>
+                  <label>Roll Number<input required value={student.roll} onChange={(event) => setStudent({ ...student, roll: event.target.value })} placeholder="Example: 101" /></label>
+                  <label>Father's Name<input value={student.father} onChange={(event) => setStudent({ ...student, father: event.target.value })} placeholder="Father or guardian name" /></label>
+                  <label>Class<select value={student.className} onChange={(event) => setStudent({ ...student, className: event.target.value })}>{['K.G','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'].map((item) => <option key={item}>{item}</option>)}</select></label>
+                  <label>Session<input value={student.session} onChange={(event) => setStudent({ ...student, session: event.target.value })} /></label>
+                  <label>Term<select value={student.term} onChange={(event) => setStudent({ ...student, term: event.target.value })}><option>Mid Term</option><option>Annual</option><option>First Term</option><option>Second Term</option></select></label>
+                </div>
+                <div className="marks-grid">
+                  {defaultSubjects.map((subject) => <label key={subject}>{subject}<input type="number" min="0" max="100" value={marks[subject]} onChange={(event) => updateMark(subject, event.target.value)} placeholder="0" /></label>)}
+                </div>
+                <button className="button dark result-save" type="submit">Save & Generate Result</button>
+              </form>
+
+              <aside className="saved-results">
+                <div className="saved-header"><h3>Saved Results</h3><input aria-label="Search saved results" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name or roll" /></div>
+                <div className="result-list">
+                  {filteredResults.length === 0 && <p className="empty-state">No saved result found.</p>}
+                  {filteredResults.map((record) => <article className="saved-result" key={record.id}><button type="button" className="result-select" onClick={() => setSelectedResult(record)}><strong>{record.name}</strong><span>Roll {record.roll} • Class {record.className}</span><b>{record.percentage}% — {record.grade}</b></button><button type="button" className="result-delete" aria-label={`Delete ${record.name}`} onClick={() => deleteResult(record.id)}>×</button></article>)}
+                </div>
+              </aside>
+            </div>
+
+            {selectedResult && <div className="report-card-wrap">
+              <div className="report-card" id="report-card">
+                <header className="report-header"><img src="/melrose-logo.svg" alt="Melrose Public School crest" /><div><h3>Melrose Public School</h3><p>Innovating Education</p></div><div className="report-term"><span>{selectedResult.term}</span><strong>Result Card</strong></div></header>
+                <div className="report-meta"><div><span>Student Name</span><strong>{selectedResult.name}</strong></div><div><span>Roll Number</span><strong>{selectedResult.roll}</strong></div><div><span>Father's Name</span><strong>{selectedResult.father || '—'}</strong></div><div><span>Class</span><strong>{selectedResult.className}</strong></div><div><span>Session</span><strong>{selectedResult.session}</strong></div></div>
+                <table className="report-table"><thead><tr><th>Subject</th><th>Obtained</th><th>Total</th><th>Percentage</th><th>Remarks</th></tr></thead><tbody>{selectedResult.subjects.map((item) => { const subjectPercent = (item.obtained / item.total) * 100; return <tr key={item.name}><td>{item.name}</td><td>{item.obtained}</td><td>{item.total}</td><td>{subjectPercent.toFixed(1)}%</td><td>{getGrade(subjectPercent).remarks}</td></tr> })}</tbody></table>
+                <div className="report-summary"><div><span>Grand Total</span><strong>{selectedResult.obtained} / {selectedResult.total}</strong></div><div><span>Percentage</span><strong>{selectedResult.percentage}%</strong></div><div><span>Grade</span><strong>{selectedResult.grade}</strong></div><div><span>Attendance</span><strong>{selectedResult.attendance}</strong></div></div>
+                <footer className="report-footer"><span>Class Teacher's Sign</span><span>Principal's Sign</span></footer>
+              </div>
+              <button type="button" className="button primary print-button" onClick={() => window.print()}>Print Result Card</button>
+            </div>}
           </div>
         </section>
 

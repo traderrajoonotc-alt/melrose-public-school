@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'icons.svg'],
+      includeAssets: ['melrose-logo.svg', 'favicon.svg', 'icons.svg'],
       manifest: {
         name: 'Melrose Public School',
         short_name: 'Melrose',
@@ -20,7 +20,7 @@ export default defineConfig({
         scope: './',
         icons: [
           {
-            src: '/favicon.svg',
+            src: '/melrose-logo.svg',
             sizes: 'any',
             type: 'image/svg+xml',
             purpose: 'any maskable'
