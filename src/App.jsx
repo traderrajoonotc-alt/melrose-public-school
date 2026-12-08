@@ -25,6 +25,8 @@ const getGrade = (percentage) => {
   return { grade: 'F', remarks: 'Fail' }
 }
 
+const getToday = () => new Date().toISOString().slice(0, 10)
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
@@ -39,6 +41,16 @@ function App() {
   })
   const [selectedResult, setSelectedResult] = useState(null)
   const [search, setSearch] = useState('')
+  const [studentRecord, setStudentRecord] = useState({ name: '', roll: '', father: '', className: '8th', present: '', absent: '', totalDays: '', feeMonthly: '', feePaid: '', performance: 'Very Good' })
+  const [studentRecords, setStudentRecords] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('melrose-student-records') || '[]') } catch { return [] }
+  })
+  const [studentSearch, setStudentSearch] = useState('')
+  const [admission, setAdmission] = useState(() => ({ name: '', father: '', className: 'Nursery', dob: '', phone: '', address: '', admissionFee: '', paidFee: '', date: getToday(), status: 'Pending' }))
+  const [admissions, setAdmissions] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('melrose-admissions') || '[]') } catch { return [] }
+  })
+  const [admissionSearch, setAdmissionSearch] = useState('')
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true)
@@ -136,6 +148,58 @@ function App() {
     `${record.name} ${record.roll} ${record.className}`.toLowerCase().includes(search.toLowerCase())
   )
 
+  const saveStudentRecord = (event) => {
+    event.preventDefault()
+    if (!studentRecord.name.trim() || !studentRecord.roll.trim()) return
+
+    const record = {
+      id: `${Date.now()}-${studentRecord.roll}`,
+      ...studentRecord,
+      savedAt: new Date().toISOString(),
+    }
+
+    const updated = [record, ...studentRecords]
+    setStudentRecords(updated)
+    localStorage.setItem('melrose-student-records', JSON.stringify(updated))
+    setStudentRecord({ name: '', roll: '', father: '', className: '8th', present: '', absent: '', totalDays: '', feeMonthly: '', feePaid: '', performance: 'Very Good' })
+  }
+
+  const deleteStudentRecord = (id) => {
+    const updated = studentRecords.filter((record) => record.id !== id)
+    setStudentRecords(updated)
+    localStorage.setItem('melrose-student-records', JSON.stringify(updated))
+  }
+
+  const filteredStudentRecords = studentRecords.filter((record) =>
+    `${record.name} ${record.roll} ${record.className}`.toLowerCase().includes(studentSearch.toLowerCase())
+  )
+
+  const saveAdmission = (event) => {
+    event.preventDefault()
+    if (!admission.name.trim() || !admission.phone.trim()) return
+
+    const record = {
+      id: `${Date.now()}-${admission.phone}`,
+      ...admission,
+      savedAt: new Date().toISOString(),
+    }
+
+    const updated = [record, ...admissions]
+    setAdmissions(updated)
+    localStorage.setItem('melrose-admissions', JSON.stringify(updated))
+    setAdmission({ name: '', father: '', className: 'Nursery', dob: '', phone: '', address: '', admissionFee: '', paidFee: '', date: getToday(), status: 'Pending' })
+  }
+
+  const deleteAdmission = (id) => {
+    const updated = admissions.filter((record) => record.id !== id)
+    setAdmissions(updated)
+    localStorage.setItem('melrose-admissions', JSON.stringify(updated))
+  }
+
+  const filteredAdmissions = admissions.filter((record) =>
+    `${record.name} ${record.phone} ${record.className}`.toLowerCase().includes(admissionSearch.toLowerCase())
+  )
+
   return (
     <>
       {!isOnline && <div className="status-banner offline">Offline mode — Melrose content remains available.</div>}
@@ -155,7 +219,7 @@ function App() {
           </a>
           <button className="menu-button" aria-label="Toggle navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>☰</button>
           <div className={`nav-links ${menuOpen ? 'open' : ''}`}>
-            <a href="#academics" onClick={closeMenu}>Academics</a>
+            <a href="#academics" onClick={closeMenu}>Student Records</a>
             <a href="#admissions" onClick={closeMenu}>Admissions</a>
             <a href="#student-life" onClick={closeMenu}>Student Life</a>
             <a href="#results" onClick={closeMenu}>Results</a>
@@ -188,19 +252,27 @@ function App() {
           </div>
         </section>
 
-        <section className="section academics" id="academics">
-          <div className="container two-col">
-            <div>
-              <p className="eyebrow">Our Approach</p>
-              <h2>Education that sees the whole student.</h2>
-              <p className="lead">Our academic program combines rigorous learning with individual support, helping students discover strengths and develop a lifelong love of learning.</p>
-              <a className="text-link" href="#student-life">Explore academics →</a>
-            </div>
-            <div className="program-grid">
-              <article><span>01</span><h3>Elementary</h3><p>Kindergarten through Grade 5</p></article>
-              <article><span>02</span><h3>Middle School</h3><p>Grades 6 through 8</p></article>
-              <article><span>03</span><h3>Enrichment</h3><p>Arts, STEM, athletics & clubs</p></article>
-              <article><span>04</span><h3>Student Support</h3><p>Individualized learning pathways</p></article>
+        <section className="section academics management-section" id="academics">
+          <div className="container">
+            <div className="section-heading"><div><p className="eyebrow">Student Information</p><h2>Student Records</h2></div></div>
+            <div className="management-layout">
+              <form className="management-form" onSubmit={saveStudentRecord}><h3>Add Student Record</h3><div className="management-fields">
+                <label>Student Name<input required value={studentRecord.name} onChange={(e) => setStudentRecord({ ...studentRecord, name: e.target.value })} /></label>
+                <label>Roll Number<input required value={studentRecord.roll} onChange={(e) => setStudentRecord({ ...studentRecord, roll: e.target.value })} /></label>
+                <label>Father Name<input value={studentRecord.father} onChange={(e) => setStudentRecord({ ...studentRecord, father: e.target.value })} /></label>
+                <label>Class<select value={studentRecord.className} onChange={(e) => setStudentRecord({ ...studentRecord, className: e.target.value })}>{['K.G','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'].map((item) => <option key={item}>{item}</option>)}</select></label>
+                <label>Present Days<input type="number" min="0" value={studentRecord.present} onChange={(e) => setStudentRecord({ ...studentRecord, present: e.target.value })} /></label>
+                <label>Absent Days<input type="number" min="0" value={studentRecord.absent} onChange={(e) => setStudentRecord({ ...studentRecord, absent: e.target.value })} /></label>
+                <label>Total Days<input type="number" min="1" value={studentRecord.totalDays} onChange={(e) => setStudentRecord({ ...studentRecord, totalDays: e.target.value })} /></label>
+                <label>Monthly Fee<input type="number" min="0" value={studentRecord.feeMonthly} onChange={(e) => setStudentRecord({ ...studentRecord, feeMonthly: e.target.value })} /></label>
+                <label>Fee Paid<input type="number" min="0" value={studentRecord.feePaid} onChange={(e) => setStudentRecord({ ...studentRecord, feePaid: e.target.value })} /></label>
+                <label>Performance<select value={studentRecord.performance} onChange={(e) => setStudentRecord({ ...studentRecord, performance: e.target.value })}><option>Outstanding</option><option>Excellent</option><option>Very Good</option><option>Good</option><option>Needs Improvement</option></select></label>
+              </div><button className="button dark" type="submit">Save Student Record</button></form>
+
+              <div className="management-list"><div className="saved-header"><h3>All Student Reports</h3><input value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} placeholder="Search name or roll" /></div>
+                {filteredStudentRecords.length === 0 && <p className="empty-state">No student records saved.</p>}
+                {filteredStudentRecords.map((record) => { const total = Number(record.totalDays || 0); const present = Number(record.present || 0); const attendance = total ? ((present / total) * 100).toFixed(1) : '0.0'; const feeDue = Math.max(0, Number(record.feeMonthly || 0) - Number(record.feePaid || 0)); return <article className="student-report" key={record.id}><div className="student-report-head"><div><strong>{record.name}</strong><span>Roll {record.roll} • Class {record.className}</span></div><button type="button" onClick={() => deleteStudentRecord(record.id)} aria-label="Delete record">×</button></div><div className="student-report-grid"><div><span>Attendance</span><strong>{attendance}%</strong><small>{present}/{total} days</small></div><div><span>Fee Paid</span><strong>{record.feePaid || 0}</strong><small>of {record.feeMonthly || 0}</small></div><div><span>Remaining</span><strong>{feeDue}</strong><small>fee due</small></div><div><span>Performance</span><strong>{record.performance}</strong><small>{record.father ? `S/O ${record.father}` : 'Student report'}</small></div></div></article> })}
+              </div>
             </div>
           </div>
         </section>
@@ -220,12 +292,28 @@ function App() {
           </div>
         </section>
 
-        <section className="section admissions" id="admissions">
-          <div className="container admissions-inner">
-            <p className="eyebrow light">Admissions</p>
-            <h2>Come see what makes Melrose special.</h2>
-            <p>Applications for the 2027–28 school year are now open.</p>
-            <div className="admission-actions"><a className="button primary" href="#contact">Start an Application</a><a className="button ghost" href="#contact">Schedule a Tour</a></div>
+        <section className="section admissions management-section" id="admissions">
+          <div className="container">
+            <div className="section-heading"><div><p className="eyebrow">New & Previous Applications</p><h2>Admission Management</h2></div></div>
+            <div className="management-layout">
+              <form className="management-form" onSubmit={saveAdmission}><h3>New Admission Entry</h3><div className="management-fields">
+                <label>Student Name<input required value={admission.name} onChange={(e) => setAdmission({ ...admission, name: e.target.value })} /></label>
+                <label>Father Name<input value={admission.father} onChange={(e) => setAdmission({ ...admission, father: e.target.value })} /></label>
+                <label>Class<select value={admission.className} onChange={(e) => setAdmission({ ...admission, className: e.target.value })}>{['Nursery','K.G','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'].map((item) => <option key={item}>{item}</option>)}</select></label>
+                <label>Date of Birth<input type="date" value={admission.dob} onChange={(e) => setAdmission({ ...admission, dob: e.target.value })} /></label>
+                <label>Phone<input required value={admission.phone} onChange={(e) => setAdmission({ ...admission, phone: e.target.value })} /></label>
+                <label>Admission Date<input type="date" value={admission.date} onChange={(e) => setAdmission({ ...admission, date: e.target.value })} /></label>
+                <label>Admission Fee<input type="number" min="0" value={admission.admissionFee} onChange={(e) => setAdmission({ ...admission, admissionFee: e.target.value })} /></label>
+                <label>Paid Fee<input type="number" min="0" value={admission.paidFee} onChange={(e) => setAdmission({ ...admission, paidFee: e.target.value })} /></label>
+                <label>Status<select value={admission.status} onChange={(e) => setAdmission({ ...admission, status: e.target.value })}><option>Pending</option><option>Approved</option><option>Rejected</option><option>Admitted</option></select></label>
+                <label className="wide-field">Address<textarea value={admission.address} onChange={(e) => setAdmission({ ...admission, address: e.target.value })} /></label>
+              </div><button className="button dark" type="submit">Save Admission</button></form>
+
+              <div className="management-list"><div className="saved-header"><h3>Admission Records</h3><input value={admissionSearch} onChange={(e) => setAdmissionSearch(e.target.value)} placeholder="Search name, phone or class" /></div>
+                {filteredAdmissions.length === 0 && <p className="empty-state">No admission records saved.</p>}
+                {filteredAdmissions.map((record) => { const remaining = Math.max(0, Number(record.admissionFee || 0) - Number(record.paidFee || 0)); return <article className="admission-record" key={record.id}><div className="student-report-head"><div><strong>{record.name}</strong><span>Class {record.className} • {record.phone}</span></div><button type="button" onClick={() => deleteAdmission(record.id)} aria-label="Delete admission">×</button></div><div className="admission-record-grid"><div><span>Status</span><strong>{record.status}</strong></div><div><span>Date</span><strong>{record.date}</strong></div><div><span>Fee Paid</span><strong>{record.paidFee || 0}</strong></div><div><span>Remaining</span><strong>{remaining}</strong></div></div>{record.address && <p className="admission-address">{record.address}</p>}</article> })}
+              </div>
+            </div>
           </div>
         </section>
 
