@@ -51,6 +51,11 @@ function App() {
     try { return JSON.parse(localStorage.getItem('melrose-admissions') || '[]') } catch { return [] }
   })
   const [admissionSearch, setAdmissionSearch] = useState('')
+  const [feeSearch, setFeeSearch] = useState('')
+  const [feeVoucher, setFeeVoucher] = useState({ name: '', roll: '', className: '8th', month: 'December', year: '2026', feeAmount: '', discount: '', paidAmount: '', dueAmount: '', paymentMethod: 'Cash', date: getToday(), note: '' })
+  const [feeRecords, setFeeRecords] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('melrose-fees') || '[]') } catch { return [] }
+  })
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true)
@@ -200,6 +205,48 @@ function App() {
     `${record.name} ${record.phone} ${record.className}`.toLowerCase().includes(admissionSearch.toLowerCase())
   )
 
+  const saveFeeVoucher = (event) => {
+    event.preventDefault()
+    if (!feeVoucher.name.trim() || !feeVoucher.roll.trim()) return
+
+    const feeAmount = Number(feeVoucher.feeAmount || 0)
+    const discount = Number(feeVoucher.discount || 0)
+    const paidAmount = Number(feeVoucher.paidAmount || 0)
+    const netFee = Math.max(0, feeAmount - discount)
+    const dueAmount = Math.max(0, netFee - paidAmount)
+    const record = {
+      id: `${Date.now()}-${feeVoucher.roll}`,
+      ...feeVoucher,
+      feeAmount,
+      discount,
+      paidAmount,
+      netFee,
+      dueAmount,
+      savedAt: new Date().toISOString(),
+    }
+
+    const updated = [record, ...feeRecords]
+    setFeeRecords(updated)
+    localStorage.setItem('melrose-fees', JSON.stringify(updated))
+    setFeeVoucher({ name: '', roll: '', className: '8th', month: 'December', year: '2026', feeAmount: '', discount: '', paidAmount: '', dueAmount: '', paymentMethod: 'Cash', date: getToday(), note: '' })
+  }
+
+  const deleteFeeRecord = (id) => {
+    const updated = feeRecords.filter((record) => record.id !== id)
+    setFeeRecords(updated)
+    localStorage.setItem('melrose-fees', JSON.stringify(updated))
+  }
+
+  const filteredFeeRecords = feeRecords.filter((record) =>
+    `${record.name} ${record.roll} ${record.className} ${record.month}`.toLowerCase().includes(feeSearch.toLowerCase())
+  )
+
+  const feeTotals = feeRecords.reduce((totals, record) => ({
+    net: totals.net + Number(record.netFee || 0),
+    paid: totals.paid + Number(record.paidAmount || 0),
+    due: totals.due + Number(record.dueAmount || 0),
+  }), { net: 0, paid: 0, due: 0 })
+
   return (
     <>
       {!isOnline && <div className="status-banner offline">Offline mode — Melrose content remains available.</div>}
@@ -224,6 +271,7 @@ function App() {
             <a href="#student-life" onClick={closeMenu}>Student Life</a>
             <a href="#results" onClick={closeMenu}>Results</a>
             <a href="#news" onClick={closeMenu}>News & Events</a>
+            <a href="#fees" onClick={closeMenu}>Fees</a>
             <a className="nav-cta" href="#contact" onClick={closeMenu}>Inquire Now</a>
           </div>
         </nav>
@@ -312,6 +360,32 @@ function App() {
               <div className="management-list"><div className="saved-header"><h3>Admission Records</h3><input value={admissionSearch} onChange={(e) => setAdmissionSearch(e.target.value)} placeholder="Search name, phone or class" /></div>
                 {filteredAdmissions.length === 0 && <p className="empty-state">No admission records saved.</p>}
                 {filteredAdmissions.map((record) => { const remaining = Math.max(0, Number(record.admissionFee || 0) - Number(record.paidFee || 0)); return <article className="admission-record" key={record.id}><div className="student-report-head"><div><strong>{record.name}</strong><span>Class {record.className} • {record.phone}</span></div><button type="button" onClick={() => deleteAdmission(record.id)} aria-label="Delete admission">×</button></div><div className="admission-record-grid"><div><span>Status</span><strong>{record.status}</strong></div><div><span>Date</span><strong>{record.date}</strong></div><div><span>Fee Paid</span><strong>{record.paidFee || 0}</strong></div><div><span>Remaining</span><strong>{remaining}</strong></div></div>{record.address && <p className="admission-address">{record.address}</p>}</article> })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section fee-section management-section" id="fees">
+          <div className="container">
+            <div className="section-heading"><div><p className="eyebrow">Fee Collection</p><h2>Fees & Dues</h2></div></div>
+            <div className="fee-summary"><article><span>Total Net Fee</span><strong>{feeTotals.net}</strong></article><article><span>Fee Collected</span><strong>{feeTotals.paid}</strong></article><article className="due-summary"><span>Unpaid / Remaining</span><strong>{feeTotals.due}</strong></article></div>
+            <div className="management-layout">
+              <form className="management-form fee-form" onSubmit={saveFeeVoucher}><h3>New Fee Voucher</h3><div className="management-fields">
+                <label>Student Name<input required value={feeVoucher.name} onChange={(e) => setFeeVoucher({ ...feeVoucher, name: e.target.value })} /></label>
+                <label>Roll Number<input required value={feeVoucher.roll} onChange={(e) => setFeeVoucher({ ...feeVoucher, roll: e.target.value })} /></label>
+                <label>Class<select value={feeVoucher.className} onChange={(e) => setFeeVoucher({ ...feeVoucher, className: e.target.value })}>{['Nursery','K.G','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'].map((item) => <option key={item}>{item}</option>)}</select></label>
+                <label>Fee Month<select value={feeVoucher.month} onChange={(e) => setFeeVoucher({ ...feeVoucher, month: e.target.value })}>{['January','February','March','April','May','June','July','August','September','October','November','December'].map((item) => <option key={item}>{item}</option>)}</select></label>
+                <label>Year<input value={feeVoucher.year} onChange={(e) => setFeeVoucher({ ...feeVoucher, year: e.target.value })} /></label>
+                <label>Payment Date<input type="date" value={feeVoucher.date} onChange={(e) => setFeeVoucher({ ...feeVoucher, date: e.target.value })} /></label>
+                <label>Fee Amount<input type="number" min="0" value={feeVoucher.feeAmount} onChange={(e) => setFeeVoucher({ ...feeVoucher, feeAmount: e.target.value })} /></label>
+                <label>Discount<input type="number" min="0" value={feeVoucher.discount} onChange={(e) => setFeeVoucher({ ...feeVoucher, discount: e.target.value })} /></label>
+                <label>Paid Amount<input type="number" min="0" value={feeVoucher.paidAmount} onChange={(e) => setFeeVoucher({ ...feeVoucher, paidAmount: e.target.value })} /></label>
+                <label>Payment Method<select value={feeVoucher.paymentMethod} onChange={(e) => setFeeVoucher({ ...feeVoucher, paymentMethod: e.target.value })}><option>Cash</option><option>Bank Transfer</option><option>Online</option><option>Cheque</option></select></label>
+                <label className="wide-field">Note<textarea value={feeVoucher.note} onChange={(e) => setFeeVoucher({ ...feeVoucher, note: e.target.value })} /></label>
+              </div><button className="button dark" type="submit">Save Fee Voucher</button></form>
+              <div className="management-list"><div className="saved-header"><h3>Fee Records</h3><input value={feeSearch} onChange={(e) => setFeeSearch(e.target.value)} placeholder="Search name, roll or month" /></div>
+                {filteredFeeRecords.length === 0 && <p className="empty-state">No fee records saved.</p>}
+                {filteredFeeRecords.map((record) => <article className="fee-record" key={record.id}><div className="student-report-head"><div><strong>{record.name}</strong><span>Roll {record.roll} • Class {record.className} • {record.month} {record.year}</span></div><button type="button" onClick={() => deleteFeeRecord(record.id)} aria-label="Delete fee record">×</button></div><div className="fee-record-grid"><div><span>Net Fee</span><strong>{record.netFee}</strong></div><div><span>Paid</span><strong>{record.paidAmount}</strong></div><div className={record.dueAmount > 0 ? 'fee-due' : ''}><span>Remaining</span><strong>{record.dueAmount}</strong></div><div><span>Method</span><strong>{record.paymentMethod}</strong></div></div><p className="fee-meta">Voucher date: {record.date}{record.discount > 0 ? ` • Discount: ${record.discount}` : ''}{record.note ? ` • ${record.note}` : ''}</p></article>)}
               </div>
             </div>
           </div>

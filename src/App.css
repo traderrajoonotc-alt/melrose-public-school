@@ -1634,3 +1634,108 @@ footer {
     display: none;
   }
 }
+
+.fee-section {
+  background: #f4f6f2;
+}
+
+.fee-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.fee-summary article {
+  background: #fff;
+  border: 1px solid #dce3de;
+  padding: 18px;
+}
+
+.fee-summary span {
+  display: block;
+  color: #738078;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.fee-summary strong {
+  display: block;
+  color: #173b32;
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  margin-top: 5px;
+}
+
+.fee-summary .due-summary {
+  background: #173b32;
+}
+
+.fee-summary .due-summary span,
+.fee-summary .due-summary strong {
+  color: #fff;
+}
+
+.fee-record {
+  border: 1px solid #dce3de;
+  margin-top: 12px;
+  background: #fff;
+}
+
+.fee-record-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.fee-record-grid div {
+  padding: 12px;
+  border-right: 1px solid #e3e8e5;
+}
+
+.fee-record-grid div:last-child {
+  border-right: 0;
+}
+
+.fee-record-grid span {
+  display: block;
+  color: #7a8580;
+  font-size: .65rem;
+}
+
+.fee-record-grid strong {
+  display: block;
+  color: #173b32;
+  margin-top: 4px;
+}
+
+.fee-record-grid .fee-due {
+  background: #fff5f2;
+}
+
+.fee-record-grid .fee-due strong {
+  color: #a63e32;
+}
+
+.fee-meta {
+  margin: 0;
+  padding: 9px 12px;
+  border-top: 1px solid #e3e8e5;
+  color: #7a8580;
+  font-size: .72rem;
+}
+
+@media(max-width:620px) {
+  .fee-summary {
+    grid-template-columns: 1fr;
+  }
+  .fee-record-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fee-record-grid div:nth-child(2) {
+    border-right: 0;
+  }
+  .fee-record-grid div {
+    border-bottom: 1px solid #e3e8e5;
+  }
+}
