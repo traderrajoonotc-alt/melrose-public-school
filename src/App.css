@@ -11,7 +11,7 @@
 }
 
 .topbar-inner {
-  height: 38px;
+  height: 30px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -34,7 +34,7 @@
 }
 
 .navbar {
-  height: 82px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -64,8 +64,8 @@
 }
 
 .crest {
-  width: 72px;
-  height: 72px;
+  width: 58px;
+  height: 58px;
   object-fit: contain;
   border-radius: 0;
   padding: 3px;
@@ -101,7 +101,7 @@
 
 .hero-section {
   position: relative;
-  min-height: 530px;
+  min-height: 470px;
   background: linear-gradient(
       120deg,
       rgba(19, 51, 42, 0.92) 0%,
@@ -147,7 +147,7 @@
 
 .hero-content h1 {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(3.1rem, 5.5vw, 5.1rem);
+  font-size: clamp(3rem, 5vw, 4.6rem);
   line-height: 0.96;
   margin: 0 0 24px;
   letter-spacing: -0.035em;
@@ -520,7 +520,7 @@
   background: #173b32;
   color: #fff;
   text-align: center;
-  padding: 85px 0;
+  padding: 58px 0;
 }
 
 .testimonial-inner {
@@ -530,7 +530,7 @@
 .quote-mark {
   color: #c5a35a;
   font-family: Georgia, serif;
-  font-size: 4.5rem;
+  font-size: 3.9rem;
   line-height: 0.5;
 }
 

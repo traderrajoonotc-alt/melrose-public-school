@@ -538,7 +538,7 @@ function App() {
           <div className="container testimonial-inner">
             <span className="quote-mark">“</span>
             <blockquote>Melrose has given our children a place where they feel challenged, supported, and truly understood.</blockquote>
-            <p><strong>THE MARTINEZ FAMILY</strong><br />Melrose families since 2018</p>
+            <p><strong>MELROSE PUBLIC SCHOOL COMMUNITY</strong><br />Serving Faisal Town since 1998</p>
           </div>
         </section>
 
