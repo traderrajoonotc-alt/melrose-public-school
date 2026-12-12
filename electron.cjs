@@ -5,9 +5,9 @@ const { execFile } = require('child_process')
 function createWindow() {
   const win = new BrowserWindow({
     width: 1280,
-    height: 800,
+    height: 760,
     minWidth: 390,
-    minHeight: 700,
+    minHeight: 660,
     title: 'Melrose Public School',
     backgroundColor: '#173b32',
     icon: path.join(__dirname, 'public', 'melrose-logo.png'),
