@@ -1,13 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 320">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="42%" r="65%"><stop offset="0" stop-color="#2e78b7"/><stop offset="1" stop-color="#103c78"/></radialGradient>
+    <radialGradient id="shield" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="#2f75ae"/><stop offset="1" stop-color="#123a78"/></radialGradient>
+    <path id="titleArc" d="M45 112 Q140 58 235 112"/>
   </defs>
-  <path d="M140 12 238 48v86c0 78-45 128-98 158-53-30-98-80-98-158V48z" fill="#10294f" stroke="#d8a52b" stroke-width="8"/>
-  <path d="M140 28 226 59v72c0 69-39 112-86 140-47-28-86-71-86-140V59z" fill="url(#bg)"/>
-  <path d="M140 84c-8 18-5 31 7 43-18-3-24-17-18-35-18 17-14 35 2 49-16 5-30-2-36-17 8 31 31 43 45 44 17 0 37-12 45-44-9 15-23 22-36 17 16-14 20-32 2-49 6 18 0 32-18 35 12-12 15-25 7-43z" fill="#fff" stroke="#dbe8ef" stroke-width="2"/>
-  <path d="M140 136v83M123 166h34M123 181h34" fill="none" stroke="#f1ba32" stroke-width="5"/>
-  <path d="M119 151h42l-6 20h-30z" fill="#f4bc32"/>
-  <path d="M99 227c15-14 31-18 41-18 20 0 38 9 48 20l-9 18H99z" fill="#e9eef1"/>
-  <path d="M91 246h98l-49 30z" fill="#fff" stroke="#10294f" stroke-width="4"/>
-  <text x="140" y="306" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="24" fill="#fff">MELROSE</text>
+  <path d="M140 8 242 43v90c0 79-47 133-102 164-55-31-102-85-102-164V43z" fill="#10294f" stroke="#d9a927" stroke-width="9"/>
+  <path d="M140 24 228 56v73c0 69-40 116-88 145-48-29-88-76-88-145V56z" fill="url(#shield)"/>
+  <text font-family="Georgia,serif" font-size="21" font-weight="700" fill="#1e64b1" letter-spacing="2"><textPath href="#titleArc" startOffset="50%" text-anchor="middle">MELROSE PUBLIC SCHOOL</textPath></text>
+  <g fill="#fff"><path d="M81 176a34 34 0 0 1 45-32 42 42 0 1 0 43 36 40 40 0 0 1-88-4z"/><path d="M122 153l4 11 12 1-9 7 3 12-10-7-10 7 3-12-9-7 12-1z"/></g>
+  <g fill="none" stroke="#f1ba32" stroke-width="3"><circle cx="140" cy="146" r="42"/><circle cx="140" cy="146" r="34" stroke-width="1"/><path d="M140 104v84M98 146h84M110 116l60 60M170 116l-60 60"/></g>
+  <path d="M140 116c-8 18-3 31 8 43-19-2-25-17-18-35-16 15-14 34 1 48-16 4-28-3-34-17 8 30 29 43 43 44 15-1 35-14 43-44-8 14-20 21-34 17 15-14 17-33 1-48 7 18 1 33-18 35 11-12 16-25 8-43z" fill="#fff" stroke="#dce8ef" stroke-width="2"/>
+  <path d="M140 137v92M124 168h32M124 184h32" fill="none" stroke="#f1ba32" stroke-width="5"/>
+  <path d="M119 151h42l-7 21h-28z" fill="#f4bc32"/>
+  <path d="M98 231c15-16 31-20 42-20 19 0 37 8 48 20l-8 17H98z" fill="#e9eef1"/>
+  <path d="M91 248h98l-49 31z" fill="#fff" stroke="#10294f" stroke-width="4"/>
+  <text x="140" y="309" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="23" fill="#fff">MELROSE</text>
 </svg>

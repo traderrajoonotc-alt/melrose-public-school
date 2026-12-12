@@ -51,7 +51,7 @@
 .brand strong {
   display: block;
   font-family: Georgia, serif;
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   line-height: 1;
 }
 
@@ -64,17 +64,12 @@
 }
 
 .crest {
-  width: 48px;
-  height: 48px;
+  width: 72px;
+  height: 72px;
   object-fit: contain;
   border-radius: 0;
-  padding: 2px;
-  display: grid;
-  place-items: center;
-  border: 2px solid #c5a35a;
-  color: #173b32;
-  font-family: Georgia, serif;
-  font-size: 1.5rem;
+  padding: 3px;
+  border: 0;
 }
 
 .nav-links {
@@ -1737,5 +1732,97 @@ footer {
   }
   .fee-record-grid div {
     border-bottom: 1px solid #e3e8e5;
+  }
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.staff-card {
+  background: #f4f6f2;
+  border: 1px solid #dde4df;
+  text-align: center;
+  padding: 24px 16px;
+}
+
+.staff-avatar {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #173b32, #4d7769);
+  border: 5px solid #dbe5df;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 20px rgba(23, 59, 50, .14);
+}
+
+.staff-avatar:before {
+  content: '●';
+  font-size: 5.8rem;
+  color: #cddbd4;
+  line-height: .5;
+}
+
+.staff-avatar span {
+  position: absolute;
+  font-family: Georgia, serif;
+  font-size: 1.15rem;
+  color: #173b32;
+  margin-top: 26px;
+}
+
+.staff-info span {
+  color: #b58b3e;
+  text-transform: uppercase;
+  font-size: .68rem;
+  letter-spacing: .12em;
+}
+
+.staff-info h3 {
+  font-family: Georgia, serif;
+  color: #173b32;
+  margin: 8px 0 5px;
+}
+
+.staff-info p {
+  color: #6e7974;
+  font-size: .78rem;
+  margin: 0;
+}
+
+@media(max-width:900px) {
+  .staff-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .crest {
+    width: 62px;
+    height: 62px;
+  }
+}
+
+@media(max-width:620px) {
+  .staff-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .staff-card {
+    padding: 16px 8px;
+  }
+  .staff-avatar {
+    width: 88px;
+    height: 88px;
+  }
+  .staff-avatar:before {
+    font-size: 4.5rem;
+  }
+  .crest {
+    width: 54px;
+    height: 54px;
+  }
+  .navbar {
+    height: 72px;
   }
 }

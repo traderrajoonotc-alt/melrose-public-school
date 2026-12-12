@@ -20,9 +20,9 @@ export default defineConfig({
         scope: './',
         icons: [
           {
-            src: '/melrose-logo.svg',
-            sizes: 'any',
-            type: 'image/svg+xml',
+            src: '/melrose-logo.png',
+            sizes: '256x256',
+            type: 'image/png',
             purpose: 'any maskable'
           }
         ]

@@ -10,6 +10,7 @@ function createWindow() {
     minHeight: 700,
     title: 'Melrose Public School',
     backgroundColor: '#173b32',
+    icon: path.join(__dirname, 'public', 'melrose-logo.png'),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,

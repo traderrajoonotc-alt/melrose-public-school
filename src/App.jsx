@@ -71,6 +71,12 @@ function App() {
   const [feeRecords, setFeeRecords] = useState(() => {
     try { return JSON.parse(localStorage.getItem('melrose-fees') || '[]') } catch { return [] }
   })
+  const [staff] = useState([
+    { initials: 'AN', name: 'Aisha Noor', department: 'Principal', education: 'M.Ed. Educational Leadership' },
+    { initials: 'RK', name: 'Raza Khan', department: 'Science Department', education: 'M.Sc. Physics' },
+    { initials: 'SM', name: 'Sadia Malik', department: 'Mathematics', education: 'M.Phil. Mathematics' },
+    { initials: 'HK', name: 'Hamza Khan', department: 'Computer Science', education: 'BS Computer Science' },
+  ])
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true)
@@ -330,7 +336,7 @@ function App() {
       <header className="site-header">
         <div className="topbar">
           <div className="container topbar-inner">
-            <span>Melrose, Illinois • Est. 1954</span>
+            <span>Faisal Town, Quetta • Est. 1998</span>
             <div><a href="#news">News</a><a href="#contact">Contact</a></div>
           </div>
         </div>
@@ -343,7 +349,7 @@ function App() {
           <div className={`nav-links ${menuOpen ? 'open' : ''}`}>
             <a href="#academics" onClick={closeMenu}>Student Records</a>
             <a href="#admissions" onClick={closeMenu}>Admissions</a>
-            <a href="#student-life" onClick={closeMenu}>Student Life</a>
+            <a href="#student-life" onClick={closeMenu}>Staff Directory</a>
             <a href="#results" onClick={closeMenu}>Results</a>
             <a href="#news" onClick={closeMenu}>News & Events</a>
             <a href="#fees" onClick={closeMenu}>Fees</a>
@@ -364,7 +370,7 @@ function App() {
               <a className="button ghost" href="#academics">Discover Our School</a>
             </div>
           </div>
-          <div className="hero-stat"><strong>72</strong><span>years of<br />excellence</span></div>
+          <div className="hero-stat"><strong>28</strong><span>years of<br />excellence</span></div>
         </section>
 
         <section className="announcements" aria-label="Announcements">
@@ -468,11 +474,9 @@ function App() {
 
         <section className="section student-life" id="student-life">
           <div className="container">
-            <div className="section-heading"><div><p className="eyebrow">Beyond the Classroom</p><h2>Life at Melrose</h2></div><a className="text-link" href="#news">View all activities →</a></div>
-            <div className="life-grid">
-              <article className="life-card sports"><div className="card-art">◆</div><div><span>ATHLETICS</span><h3>Teamwork on and off the field</h3></div></article>
-              <article className="life-card arts"><div className="card-art">♪</div><div><span>PERFORMING ARTS</span><h3>Creative confidence takes center stage</h3></div></article>
-              <article className="life-card clubs"><div className="card-art">✦</div><div><span>CLUBS & LEADERSHIP</span><h3>Follow passions. Build community.</h3></div></article>
+            <div className="section-heading"><div><p className="eyebrow">Meet Our Educators</p><h2>Staff Directory</h2></div><a className="text-link" href="#contact">Contact staff →</a></div>
+            <div className="life-grid staff-grid">
+              {staff.map((member) => <article className="staff-card" key={member.name}><div className="staff-avatar"><span>{member.initials}</span></div><div className="staff-info"><span>{member.department}</span><h3>{member.name}</h3><p>{member.education}</p></div></article>)}
             </div>
           </div>
         </section>
@@ -555,7 +559,7 @@ function App() {
         <section className="contact" id="contact">
           <div className="container contact-grid">
             <div><p className="eyebrow light">Get in Touch</p><h2>We’d love to hear from you.</h2></div>
-            <div><strong>Melrose Public School</strong><p>2400 Oakwood Avenue<br />Melrose, IL 60160</p></div>
+            <div><strong>Melrose Public School</strong><p>Faisal Town<br />Quetta, Pakistan</p></div>
             <div><strong>Contact</strong><p>(555) 014-2200<br />hello@melroseps.org</p></div>
           </div>
         </section>
