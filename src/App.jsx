@@ -27,7 +27,7 @@ const getGrade = (percentage) => {
 
 const getToday = () => new Date().toISOString().slice(0, 10)
 
-const apiBase = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+const apiBase = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? 'http://localhost/melrose public school/api'
   : ''
 
@@ -135,6 +135,8 @@ function App() {
     }
 
     loadDatabase()
+    const retry = window.setTimeout(loadDatabase, 3000)
+    return () => window.clearTimeout(retry)
   }, [])
 
   const closeMenu = () => setMenuOpen(false)
