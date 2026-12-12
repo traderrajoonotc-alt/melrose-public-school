@@ -27,6 +27,21 @@ const getGrade = (percentage) => {
 
 const getToday = () => new Date().toISOString().slice(0, 10)
 
+const apiBase = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost/melrose public school/api'
+  : ''
+
+const apiRequest = async (endpoint, method = 'GET', body = null) => {
+  if (!apiBase) return null
+  const response = await fetch(`${apiBase}/${endpoint}.php`, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : null,
+  })
+  if (!response.ok) throw new Error(`API request failed: ${response.status}`)
+  return response.json()
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
@@ -77,6 +92,49 @@ function App() {
       window.removeEventListener('melrose-offline-ready', handleOfflineReady)
       window.removeEventListener('melrose-update-ready', handleUpdateReady)
     }
+  }, [])
+
+  useEffect(() => {
+    if (!apiBase) return
+
+    const loadDatabase = async () => {
+      try {
+        const [students, admissionsData, fees, results] = await Promise.all([
+          apiRequest('student_records'), apiRequest('admissions'), apiRequest('fees'), apiRequest('results'),
+        ])
+
+        if (students?.success) {
+          const mapped = students.data.map((row) => ({ id: row.id, name: row.name, roll: row.roll, father: row.father, className: row.class_name, present: row.present_days, absent: row.absent_days, totalDays: row.total_days, feeMonthly: row.fee_monthly, feePaid: row.fee_paid, performance: row.performance }))
+          setStudentRecords(mapped)
+          localStorage.setItem('melrose-student-records', JSON.stringify(mapped))
+        }
+        if (admissionsData?.success) {
+          const mapped = admissionsData.data.map((row) => ({ id: row.id, name: row.name, father: row.father, className: row.class_name, dob: row.dob, phone: row.phone, address: row.address, admissionFee: row.admission_fee, paidFee: row.paid_fee, date: row.admission_date, status: row.status }))
+          setAdmissions(mapped)
+          localStorage.setItem('melrose-admissions', JSON.stringify(mapped))
+        }
+        if (fees?.success) {
+          const mapped = fees.data.map((row) => ({ id: row.id, name: row.name, roll: row.roll, className: row.class_name, month: row.month, year: row.year, feeAmount: row.fee_amount, discount: row.discount, netFee: row.net_fee, paidAmount: row.paid_amount, dueAmount: row.due_amount, paymentMethod: row.payment_method, date: row.payment_date, note: row.note }))
+          setFeeRecords(mapped)
+          localStorage.setItem('melrose-fees', JSON.stringify(mapped))
+        }
+        if (results?.success) {
+          const mapped = results.data.map((row) => ({
+            id: row.id, name: row.name, roll: row.roll, father: row.father, className: row.class_name, session: row.session, term: row.term,
+            obtained: row.obtained, total: row.total, percentage: row.percentage, grade: row.grade, remarks: row.remarks, attendance: row.attendance,
+            presentDays: row.present_days, absentDays: row.absent_days, totalDays: row.total_days,
+            consolidated: { learning: { obtained: row.learning_obtained, total: row.learning_total }, attendance: { obtained: row.yearly_attendance_obtained, total: row.yearly_attendance_total }, activities: { obtained: row.activities_obtained, total: row.activities_total } },
+            subjects: row.subjects.map((subject) => ({ name: subject.subject_name, mid: subject.mid_obtained, final: subject.final_obtained, midTotal: subject.mid_total, finalTotal: subject.final_total, obtained: Number(subject.mid_obtained) + Number(subject.final_obtained), total: Number(subject.mid_total) + Number(subject.final_total) }))
+          }))
+          setSavedResults(mapped)
+          localStorage.setItem('melrose-results', JSON.stringify(mapped))
+        }
+      } catch (error) {
+        console.warn('SQL backend unavailable; using offline local storage.', error)
+      }
+    }
+
+    loadDatabase()
   }, [])
 
   const closeMenu = () => setMenuOpen(false)
@@ -140,6 +198,8 @@ function App() {
     setSavedResults(updated)
     localStorage.setItem('melrose-results', JSON.stringify(updated))
     setSelectedResult(record)
+
+    void apiRequest('results', 'POST', record).catch(() => {})
   }
 
   const deleteResult = (id) => {
@@ -147,6 +207,8 @@ function App() {
     setSavedResults(updated)
     localStorage.setItem('melrose-results', JSON.stringify(updated))
     if (selectedResult?.id === id) setSelectedResult(null)
+
+    void apiRequest('results', 'DELETE', { id }).catch(() => {})
   }
 
   const filteredResults = savedResults.filter((record) =>
@@ -167,12 +229,17 @@ function App() {
     setStudentRecords(updated)
     localStorage.setItem('melrose-student-records', JSON.stringify(updated))
     setStudentRecord({ name: '', roll: '', father: '', className: '8th', present: '', absent: '', totalDays: '', feeMonthly: '', feePaid: '', performance: 'Very Good' })
+
+    void apiRequest('student_records', 'POST', record).catch(() => {})
   }
 
   const deleteStudentRecord = (id) => {
     const updated = studentRecords.filter((record) => record.id !== id)
     setStudentRecords(updated)
     localStorage.setItem('melrose-student-records', JSON.stringify(updated))
+    if (selectedResult?.id === id) setSelectedResult(null)
+
+    void apiRequest('student_records', 'DELETE', { id }).catch(() => {})
   }
 
   const filteredStudentRecords = studentRecords.filter((record) =>
@@ -193,12 +260,15 @@ function App() {
     setAdmissions(updated)
     localStorage.setItem('melrose-admissions', JSON.stringify(updated))
     setAdmission({ name: '', father: '', className: 'Nursery', dob: '', phone: '', address: '', admissionFee: '', paidFee: '', date: getToday(), status: 'Pending' })
+
+    void apiRequest('admissions', 'POST', record).catch(() => {})
   }
 
   const deleteAdmission = (id) => {
     const updated = admissions.filter((record) => record.id !== id)
     setAdmissions(updated)
     localStorage.setItem('melrose-admissions', JSON.stringify(updated))
+    void apiRequest('admissions', 'DELETE', { id }).catch(() => {})
   }
 
   const filteredAdmissions = admissions.filter((record) =>
@@ -229,12 +299,15 @@ function App() {
     setFeeRecords(updated)
     localStorage.setItem('melrose-fees', JSON.stringify(updated))
     setFeeVoucher({ name: '', roll: '', className: '8th', month: 'December', year: '2026', feeAmount: '', discount: '', paidAmount: '', dueAmount: '', paymentMethod: 'Cash', date: getToday(), note: '' })
+
+    void apiRequest('fees', 'POST', record).catch(() => {})
   }
 
   const deleteFeeRecord = (id) => {
     const updated = feeRecords.filter((record) => record.id !== id)
     setFeeRecords(updated)
     localStorage.setItem('melrose-fees', JSON.stringify(updated))
+    void apiRequest('fees', 'DELETE', { id }).catch(() => {})
   }
 
   const filteredFeeRecords = feeRecords.filter((record) =>
