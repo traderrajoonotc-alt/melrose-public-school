@@ -13,7 +13,9 @@ const news = [
   { label: 'COMMUNITY', title: 'Families come together for our annual food drive', date: 'November 15, 2026' },
 ]
 
-const defaultSubjects = ['English', 'Urdu', 'Mathematics', 'Science', 'Islamiyat', 'Computer', 'Social Studies', 'General Knowledge']
+const juniorSubjects = ['English', 'Urdu', 'Islamiyat', 'Tajweed-ul-Quran', 'Drawings', 'Poems']
+const middleSubjects = ['English A', 'English B', 'Urdu A', 'Urdu B', 'Mathematics', 'Science', 'Islamiyat', 'Computer', 'Social Studies', 'General Knowledge']
+const highSubjects = ['English', 'Urdu', 'Mathematics', 'Science', 'Islamiyat', 'Computer', 'Physics', 'Chemistry', 'Biology', 'Pakistan Studies']
 
 const getGrade = (percentage) => {
   if (percentage >= 90) return { grade: 'A+', remarks: 'Outstanding' }
@@ -42,6 +44,19 @@ const apiRequest = async (endpoint, method = 'GET', body = null) => {
   return response.json()
 }
 
+const getSectionConfig = (className) => {
+  if (className === 'Nursery' || className === 'Prep') return { section: 'Junior Section', subjects: juniorSubjects, color: '#2f88b9', light: '#dcecf5' }
+  if (['9th', '10th'].includes(className)) return { section: 'High Section', subjects: highSubjects, color: '#7b3f91', light: '#eee3f2' }
+  return { section: 'Middle Section', subjects: middleSubjects, color: '#4f7d55', light: '#e2eee3' }
+}
+
+const createMarks = (subjects) => Object.fromEntries(subjects.map((subject) => {
+  let total = 100
+  if (subject === 'English A' || subject === 'Urdu A') total = 60
+  if (subject === 'English B' || subject === 'Urdu B') total = 40
+  return [subject, { mid: '', final: '', midTotal: total / 2, finalTotal: total / 2 }]
+}))
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
@@ -49,7 +64,7 @@ function App() {
   const [updateReady, setUpdateReady] = useState(false)
   const [applyUpdate, setApplyUpdate] = useState(null)
   const [student, setStudent] = useState({ name: '', roll: '', father: '', className: '8th', session: '2026-27', term: 'Annual' })
-  const [marks, setMarks] = useState(() => Object.fromEntries(defaultSubjects.map((subject) => [subject, { mid: '', final: '', midTotal: 100, finalTotal: 100 } ])))
+  const [marks, setMarks] = useState(() => createMarks(middleSubjects))
   const [extraMarks, setExtraMarks] = useState({ learningObtained: '', learningTotal: 300, attendanceObtained: '', attendanceTotal: 138, activitiesObtained: '', activitiesTotal: 300, presentDays: '', absentDays: '', totalDays: '' })
   const [savedResults, setSavedResults] = useState(() => {
     try { return JSON.parse(localStorage.getItem('melrose-results') || '[]') } catch { return [] }
@@ -162,7 +177,8 @@ function App() {
     event.preventDefault()
     if (!student.name.trim() || !student.roll.trim()) return
 
-    const subjects = defaultSubjects.map((subject) => {
+    const sectionConfig = getSectionConfig(student.className)
+    const subjects = sectionConfig.subjects.map((subject) => {
       const item = marks[subject]
       const mid = Number(item.mid || 0)
       const final = Number(item.final || 0)
@@ -191,6 +207,9 @@ function App() {
       id: `${Date.now()}-${student.roll}`,
       ...student,
       subjects,
+      section: sectionConfig.section,
+      sectionColor: sectionConfig.color,
+      sectionLight: sectionConfig.light,
       consolidated,
       obtained,
       total,
@@ -328,6 +347,8 @@ function App() {
     paid: totals.paid + Number(record.paidAmount || 0),
     due: totals.due + Number(record.dueAmount || 0),
   }), { net: 0, paid: 0, due: 0 })
+
+  const activeSection = getSectionConfig(student.className)
 
   return (
     <>
@@ -508,11 +529,12 @@ function App() {
             <div className="result-layout">
               <form className="result-form" onSubmit={saveResult}>
                 <h3>Enter Student Result</h3>
+                <div className="result-section-badge" style={{ background: activeSection.light, color: activeSection.color, borderColor: activeSection.color }}><strong>{activeSection.section}</strong><span>{student.className}</span></div>
                 <div className="student-fields">
                   <label>Student Name<input required value={student.name} onChange={(event) => setStudent({ ...student, name: event.target.value })} placeholder="Student full name" /></label>
                   <label>Roll Number<input required value={student.roll} onChange={(event) => setStudent({ ...student, roll: event.target.value })} placeholder="Example: 101" /></label>
                   <label>Father's Name<input value={student.father} onChange={(event) => setStudent({ ...student, father: event.target.value })} placeholder="Father or guardian name" /></label>
-                  <label>Class<select value={student.className} onChange={(event) => setStudent({ ...student, className: event.target.value })}>{['K.G','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'].map((item) => <option key={item}>{item}</option>)}</select></label>
+                  <label>Class<select value={student.className} onChange={(event) => { const nextClass = event.target.value; setStudent({ ...student, className: nextClass }); setMarks(createMarks(getSectionConfig(nextClass).subjects)) }}>{['Nursery','Prep','K.G','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'].map((item) => <option key={item}>{item}</option>)}</select></label>
                   <label>Session<input value={student.session} onChange={(event) => setStudent({ ...student, session: event.target.value })} /></label>
                   <label>Term<input value={student.term} onChange={(event) => setStudent({ ...student, term: event.target.value })} /></label>
                 </div>
@@ -527,7 +549,7 @@ function App() {
                   <div className="attendance-grid"><label>Present Days<input type="number" min="0" value={extraMarks.presentDays} onChange={(e) => setExtraMarks({ ...extraMarks, presentDays: e.target.value })} /></label><label>Absent Days<input type="number" min="0" value={extraMarks.absentDays} onChange={(e) => setExtraMarks({ ...extraMarks, absentDays: e.target.value })} /></label><label>Total Days<input type="number" min="1" value={extraMarks.totalDays} onChange={(e) => setExtraMarks({ ...extraMarks, totalDays: e.target.value })} /></label></div>
                 </div>
                 <div className="marks-grid">
-                  {defaultSubjects.map((subject) => <div className="subject-marks" key={subject}><strong>{subject}</strong><div><label>Mid Obtained<input type="number" min="0" value={marks[subject].mid} onChange={(e) => updateMark(subject, 'mid', e.target.value)} /></label><label>Mid Total<input type="number" min="1" value={marks[subject].midTotal} onChange={(e) => updateMark(subject, 'mid', e.target.value, 'total')} /></label><label>Final Obtained<input type="number" min="0" value={marks[subject].final} onChange={(e) => updateMark(subject, 'final', e.target.value)} /></label><label>Final Total<input type="number" min="1" value={marks[subject].finalTotal} onChange={(e) => updateMark(subject, 'final', e.target.value, 'total')} /></label></div></div>)}
+                  {getSectionConfig(student.className).subjects.map((subject) => <div className="subject-marks" key={subject}><strong>{subject}</strong><div><label>Mid Obtained<input type="number" min="0" value={marks[subject]?.mid || ''} onChange={(e) => updateMark(subject, 'mid', e.target.value)} /></label><label>Mid Total<input type="number" min="1" value={marks[subject]?.midTotal || 50} onChange={(e) => updateMark(subject, 'mid', e.target.value, 'total')} /></label><label>Final Obtained<input type="number" min="0" value={marks[subject]?.final || ''} onChange={(e) => updateMark(subject, 'final', e.target.value)} /></label><label>Final Total<input type="number" min="1" value={marks[subject]?.finalTotal || 50} onChange={(e) => updateMark(subject, 'final', e.target.value, 'total')} /></label></div></div>)}
                 </div>
                 <button className="button dark result-save" type="submit">Save & Generate Result</button>
               </form>
@@ -536,14 +558,15 @@ function App() {
                 <div className="saved-header"><h3>Saved Results</h3><input aria-label="Search saved results" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name or roll" /></div>
                 <div className="result-list">
                   {filteredResults.length === 0 && <p className="empty-state">No saved result found.</p>}
-                  {filteredResults.map((record) => <article className="saved-result" key={record.id}><button type="button" className="result-select" onClick={() => setSelectedResult(record)}><strong>{record.name}</strong><span>Roll {record.roll} • Class {record.className}</span><b>{record.percentage}% — {record.grade}</b></button><button type="button" className="result-delete" aria-label={`Delete ${record.name}`} onClick={() => deleteResult(record.id)}>×</button></article>)}
+                  {filteredResults.map((record) => <article className="saved-result" key={record.id}><button type="button" className="result-select" onClick={() => setSelectedResult(record)}><strong>{record.name}</strong><span>Roll {record.roll} • Class {record.className} • {record.section || getSectionConfig(record.className).section}</span><b>{record.percentage}% — {record.grade}</b></button><button type="button" className="result-delete" aria-label={`Delete ${record.name}`} onClick={() => deleteResult(record.id)}>×</button></article>)}
                 </div>
               </aside>
             </div>
 
             {selectedResult && <div className="report-card-wrap">
-              <div className="report-card" id="report-card">
+              <div className="report-card" id="report-card" style={{ borderColor: selectedResult.sectionColor || getSectionConfig(selectedResult.className).color }}>
                 <header className="report-header"><img src="/melrose-logo.svg" alt="Melrose Public School crest" /><div><h3>Melrose Public School</h3><p>Innovating Education</p></div><div className="report-term"><span>{selectedResult.term}</span><strong>Result Card</strong></div></header>
+                <div className="report-section-name" style={{ color: selectedResult.sectionColor || getSectionConfig(selectedResult.className).color }}>{selectedResult.section || getSectionConfig(selectedResult.className).section}</div>
                 <div className="report-meta"><div><span>Student Name</span><strong>{selectedResult.name}</strong></div><div><span>Roll Number</span><strong>{selectedResult.roll}</strong></div><div><span>Father's Name</span><strong>{selectedResult.father || '—'}</strong></div><div><span>Class</span><strong>{selectedResult.className}</strong></div><div><span>Session</span><strong>{selectedResult.session}</strong></div></div>
                 <table className="consolidated-table"><thead><tr><th>Assessment</th><th>Total</th><th>Obtained</th><th>Percentage</th></tr></thead><tbody>{[['Learning Assessment', selectedResult.consolidated.learning], ['Yearly Attendance', selectedResult.consolidated.attendance], ['Activities', selectedResult.consolidated.activities]].map(([label, value]) => <tr key={label}><td>{label}</td><td>{value.total}</td><td>{value.obtained}</td><td>{value.total ? ((value.obtained/value.total)*100).toFixed(1) : '0'}%</td></tr>)}</tbody></table>
                 <table className="report-table"><thead><tr><th>Subject</th><th>Mid Term</th><th>Final Term</th><th>Obtained</th><th>Total</th><th>Percentage</th><th>Remarks</th></tr></thead><tbody>{selectedResult.subjects.map((item) => { const subjectPercent = item.total ? (item.obtained / item.total) * 100 : 0; return <tr key={item.name}><td>{item.name}</td><td>{item.mid}/{item.midTotal}</td><td>{item.final}/{item.finalTotal}</td><td>{item.obtained}</td><td>{item.total}</td><td>{subjectPercent.toFixed(1)}%</td><td>{getGrade(subjectPercent).remarks}</td></tr> })}</tbody></table>
