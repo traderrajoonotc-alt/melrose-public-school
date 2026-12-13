@@ -61,7 +61,8 @@ function App() {
     try { return JSON.parse(localStorage.getItem('melrose-student-records') || '[]') } catch { return [] }
   })
   const [studentSearch, setStudentSearch] = useState('')
-  const [admission, setAdmission] = useState(() => ({ name: '', father: '', className: 'Nursery', dob: '', phone: '', address: '', admissionFee: '', paidFee: '', date: getToday(), status: 'Pending' }))
+  const [admission, setAdmission] = useState(() => ({ admissionNo: '', name: '', father: '', fatherCnic: '', studentBform: '', dob: '', phone: '', religion: '', caste: '', address: '', lastSchool: '', className: 'Nursery', admissionFee: '', paidFee: '', date: getToday(), status: 'Pending' }))
+  const [selectedAdmission, setSelectedAdmission] = useState(null)
   const [admissions, setAdmissions] = useState(() => {
     try { return JSON.parse(localStorage.getItem('melrose-admissions') || '[]') } catch { return [] }
   })
@@ -115,7 +116,7 @@ function App() {
           localStorage.setItem('melrose-student-records', JSON.stringify(mapped))
         }
         if (admissionsData?.success) {
-          const mapped = admissionsData.data.map((row) => ({ id: row.id, name: row.name, father: row.father, className: row.class_name, dob: row.dob, phone: row.phone, address: row.address, admissionFee: row.admission_fee, paidFee: row.paid_fee, date: row.admission_date, status: row.status }))
+          const mapped = admissionsData.data.map((row) => ({ id: row.id, admissionNo: row.admission_no, name: row.name, father: row.father, fatherCnic: row.father_cnic, studentBform: row.student_bform, className: row.class_name, dob: row.dob, phone: row.phone, religion: row.religion, caste: row.caste, address: row.address, lastSchool: row.last_school, admissionFee: row.admission_fee, paidFee: row.paid_fee, date: row.admission_date, status: row.status }))
           setAdmissions(mapped)
           localStorage.setItem('melrose-admissions', JSON.stringify(mapped))
         }
@@ -267,7 +268,7 @@ function App() {
     const updated = [record, ...admissions]
     setAdmissions(updated)
     localStorage.setItem('melrose-admissions', JSON.stringify(updated))
-    setAdmission({ name: '', father: '', className: 'Nursery', dob: '', phone: '', address: '', admissionFee: '', paidFee: '', date: getToday(), status: 'Pending' })
+    setAdmission({ admissionNo: '', name: '', father: '', fatherCnic: '', studentBform: '', dob: '', phone: '', religion: '', caste: '', address: '', lastSchool: '', className: 'Nursery', admissionFee: '', paidFee: '', date: getToday(), status: 'Pending' })
 
     void apiRequest('admissions', 'POST', record).catch(() => {})
   }
@@ -395,7 +396,7 @@ function App() {
                 <label>Total Days<input type="number" min="1" value={studentRecord.totalDays} onChange={(e) => setStudentRecord({ ...studentRecord, totalDays: e.target.value })} /></label>
                 <label>Monthly Fee<input type="number" min="0" value={studentRecord.feeMonthly} onChange={(e) => setStudentRecord({ ...studentRecord, feeMonthly: e.target.value })} /></label>
                 <label>Fee Paid<input type="number" min="0" value={studentRecord.feePaid} onChange={(e) => setStudentRecord({ ...studentRecord, feePaid: e.target.value })} /></label>
-                <label>Performance<select value={studentRecord.performance} onChange={(e) => setStudentRecord({ ...studentRecord, performance: e.target.value })}><option>Outstanding</option><option>Excellent</option><option>Very Good</option><option>Good</option><option>Needs Improvement</option></select></label>
+                <label>Performance<input value={studentRecord.performance} onChange={(e) => setStudentRecord({ ...studentRecord, performance: e.target.value })} /></label>
               </div><button className="button dark" type="submit">Save Student Record</button></form>
 
               <div className="management-list"><div className="saved-header"><h3>All Student Reports</h3><input value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} placeholder="Search name or roll" /></div>
@@ -425,26 +426,46 @@ function App() {
           <div className="container">
             <div className="section-heading"><div><p className="eyebrow">New & Previous Applications</p><h2>Admission Management</h2></div></div>
             <div className="management-layout">
-              <form className="management-form" onSubmit={saveAdmission}><h3>New Admission Entry</h3><div className="management-fields">
-                <label>Student Name<input required value={admission.name} onChange={(e) => setAdmission({ ...admission, name: e.target.value })} /></label>
-                <label>Father Name<input value={admission.father} onChange={(e) => setAdmission({ ...admission, father: e.target.value })} /></label>
+              <form className="management-form admission-entry-form" onSubmit={saveAdmission}><h3>Admission Form</h3><div className="admission-form-grid">
+                <label>Date<input type="date" value={admission.date} onChange={(e) => setAdmission({ ...admission, date: e.target.value })} /></label>
                 <label>Class<select value={admission.className} onChange={(e) => setAdmission({ ...admission, className: e.target.value })}>{['Nursery','K.G','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'].map((item) => <option key={item}>{item}</option>)}</select></label>
+                <label>Admission No.<input value={admission.admissionNo} onChange={(e) => setAdmission({ ...admission, admissionNo: e.target.value })} /></label>
+                <label>Student Name<input required value={admission.name} onChange={(e) => setAdmission({ ...admission, name: e.target.value })} /></label>
+                <label>Father's Name<input value={admission.father} onChange={(e) => setAdmission({ ...admission, father: e.target.value })} /></label>
+                <label>Father's CNIC<input value={admission.fatherCnic} onChange={(e) => setAdmission({ ...admission, fatherCnic: e.target.value })} /></label>
+                <label>Student B-Form / CNIC<input value={admission.studentBform} onChange={(e) => setAdmission({ ...admission, studentBform: e.target.value })} /></label>
                 <label>Date of Birth<input type="date" value={admission.dob} onChange={(e) => setAdmission({ ...admission, dob: e.target.value })} /></label>
-                <label>Phone<input required value={admission.phone} onChange={(e) => setAdmission({ ...admission, phone: e.target.value })} /></label>
-                <label>Admission Date<input type="date" value={admission.date} onChange={(e) => setAdmission({ ...admission, date: e.target.value })} /></label>
+                <label>Cell / WhatsApp<input required value={admission.phone} onChange={(e) => setAdmission({ ...admission, phone: e.target.value })} /></label>
+                <label>Religion<input value={admission.religion} onChange={(e) => setAdmission({ ...admission, religion: e.target.value })} /></label>
+                <label>Caste<input value={admission.caste} onChange={(e) => setAdmission({ ...admission, caste: e.target.value })} /></label>
                 <label>Admission Fee<input type="number" min="0" value={admission.admissionFee} onChange={(e) => setAdmission({ ...admission, admissionFee: e.target.value })} /></label>
                 <label>Paid Fee<input type="number" min="0" value={admission.paidFee} onChange={(e) => setAdmission({ ...admission, paidFee: e.target.value })} /></label>
-                <label>Status<select value={admission.status} onChange={(e) => setAdmission({ ...admission, status: e.target.value })}><option>Pending</option><option>Approved</option><option>Rejected</option><option>Admitted</option></select></label>
-                <label className="wide-field">Address<textarea value={admission.address} onChange={(e) => setAdmission({ ...admission, address: e.target.value })} /></label>
-              </div><button className="button dark" type="submit">Save Admission</button></form>
+                <label>Status<input value={admission.status} onChange={(e) => setAdmission({ ...admission, status: e.target.value })} /></label>
+                <label className="wide-field">Full Address<textarea value={admission.address} onChange={(e) => setAdmission({ ...admission, address: e.target.value })} /></label>
+                <label className="wide-field">Name of Last Attended School<input value={admission.lastSchool} onChange={(e) => setAdmission({ ...admission, lastSchool: e.target.value })} /></label>
+              </div><button className="button dark" type="submit">Save Admission & Prepare Print</button></form>
 
               <div className="management-list"><div className="saved-header"><h3>Admission Records</h3><input value={admissionSearch} onChange={(e) => setAdmissionSearch(e.target.value)} placeholder="Search name, phone or class" /></div>
                 {filteredAdmissions.length === 0 && <p className="empty-state">No admission records saved.</p>}
-                {filteredAdmissions.map((record) => { const remaining = Math.max(0, Number(record.admissionFee || 0) - Number(record.paidFee || 0)); return <article className="admission-record" key={record.id}><div className="student-report-head"><div><strong>{record.name}</strong><span>Class {record.className} • {record.phone}</span></div><button type="button" onClick={() => deleteAdmission(record.id)} aria-label="Delete admission">×</button></div><div className="admission-record-grid"><div><span>Status</span><strong>{record.status}</strong></div><div><span>Date</span><strong>{record.date}</strong></div><div><span>Fee Paid</span><strong>{record.paidFee || 0}</strong></div><div><span>Remaining</span><strong>{remaining}</strong></div></div>{record.address && <p className="admission-address">{record.address}</p>}</article> })}
+                {filteredAdmissions.map((record) => { const remaining = Math.max(0, Number(record.admissionFee || 0) - Number(record.paidFee || 0)); return <article className="admission-record" key={record.id} onClick={() => { setSelectedAdmission(record); window.print() }} title="Preview and print"><div className="student-report-head"><div><strong>{record.name}</strong><span>Class {record.className} • {record.phone}</span></div><button type="button" onClick={() => deleteAdmission(record.id)} aria-label="Delete admission">×</button></div><div className="admission-record-grid"><div><span>Status</span><strong>{record.status}</strong></div><div><span>Date</span><strong>{record.date}</strong></div><div><span>Fee Paid</span><strong>{record.paidFee || 0}</strong></div><div><span>Remaining</span><strong>{remaining}</strong></div></div>{record.address && <p className="admission-address">{record.address}</p>}</article> })}
               </div>
             </div>
           </div>
         </section>
+
+        {selectedAdmission && (<div className="admission-print-wrap"><div className="admission-print-form" id="admission-print-form">
+              <header className="admission-print-header"><img src="/melrose-logo.png" alt="Melrose crest" /><div><h3>MELROSE</h3><strong>PUBLIC HIGH SCHOOL</strong></div><div className="admission-photo">Photo</div></header>
+              <div className="admission-print-meta"><span>Date: {selectedAdmission.date || '________'}</span><span>Class: {selectedAdmission.className || '________'}</span><strong>Admission No: {selectedAdmission.admissionNo || '________'}</strong></div>
+              <h2>ADMISSION FORM</h2><p className="admission-instruction">Please fill all fields in capital letters and attach the required documents.</p>
+              <div className="admission-lines">
+                <label>1. Admission No.<span>{selectedAdmission.admissionNo}</span></label><label>2. Name of Student<span>{selectedAdmission.name}</span></label><label>3. Father's Name<span>{selectedAdmission.father}</span></label>
+                <label>4. Father's CNIC<span>{selectedAdmission.fatherCnic}</span></label><label>5. Student B-Form / CNIC<span>{selectedAdmission.studentBform}</span></label><label>6. Date of Birth<span>{selectedAdmission.dob}</span></label>
+                <label>7. Religion / Caste<span>{selectedAdmission.religion} / {selectedAdmission.caste}</span></label><label>8. Cell / WhatsApp<span>{selectedAdmission.phone}</span></label><label>9. Full Address<span>{selectedAdmission.address}</span></label>
+                <label>10. Last Attended School<span>{selectedAdmission.lastSchool}</span></label>
+              </div>
+              <div className="admission-under-taking"><strong>UNDER TAKING:</strong><p>I agree to the terms and regulations of the school and promise to pay all fees and other charges monthly in advance.</p></div>
+              <footer className="admission-signatures"><span>Signature of the Principal</span><span>Signature of Guardian</span></footer>
+            </div><button type="button" className="button primary print-button" onClick={() => window.print()}>Print Admission Form</button></div>)}
 
         <section className="section fee-section management-section" id="fees">
           <div className="container">
@@ -461,7 +482,7 @@ function App() {
                 <label>Fee Amount<input type="number" min="0" value={feeVoucher.feeAmount} onChange={(e) => setFeeVoucher({ ...feeVoucher, feeAmount: e.target.value })} /></label>
                 <label>Discount<input type="number" min="0" value={feeVoucher.discount} onChange={(e) => setFeeVoucher({ ...feeVoucher, discount: e.target.value })} /></label>
                 <label>Paid Amount<input type="number" min="0" value={feeVoucher.paidAmount} onChange={(e) => setFeeVoucher({ ...feeVoucher, paidAmount: e.target.value })} /></label>
-                <label>Payment Method<select value={feeVoucher.paymentMethod} onChange={(e) => setFeeVoucher({ ...feeVoucher, paymentMethod: e.target.value })}><option>Cash</option><option>Bank Transfer</option><option>Online</option><option>Cheque</option></select></label>
+                <label>Payment Method<input value={feeVoucher.paymentMethod} onChange={(e) => setFeeVoucher({ ...feeVoucher, paymentMethod: e.target.value })} /></label>
                 <label className="wide-field">Note<textarea value={feeVoucher.note} onChange={(e) => setFeeVoucher({ ...feeVoucher, note: e.target.value })} /></label>
               </div><button className="button dark" type="submit">Save Fee Voucher</button></form>
               <div className="management-list"><div className="saved-header"><h3>Fee Records</h3><input value={feeSearch} onChange={(e) => setFeeSearch(e.target.value)} placeholder="Search name, roll or month" /></div>
@@ -493,7 +514,7 @@ function App() {
                   <label>Father's Name<input value={student.father} onChange={(event) => setStudent({ ...student, father: event.target.value })} placeholder="Father or guardian name" /></label>
                   <label>Class<select value={student.className} onChange={(event) => setStudent({ ...student, className: event.target.value })}>{['K.G','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'].map((item) => <option key={item}>{item}</option>)}</select></label>
                   <label>Session<input value={student.session} onChange={(event) => setStudent({ ...student, session: event.target.value })} /></label>
-                  <label>Term<select value={student.term} onChange={(event) => setStudent({ ...student, term: event.target.value })}><option>Mid Term</option><option>Annual</option><option>First Term</option><option>Second Term</option></select></label>
+                  <label>Term<input value={student.term} onChange={(event) => setStudent({ ...student, term: event.target.value })} /></label>
                 </div>
                 <div className="consolidated-marks">
                   <h4>Consolidated Assessment</h4>
