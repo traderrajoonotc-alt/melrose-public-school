@@ -189,8 +189,6 @@ function App() {
 
     const obtained = subjects.reduce((sum, item) => sum + item.obtained, 0)
     const total = subjects.reduce((sum, item) => sum + item.total, 0)
-    const percentage = total ? (obtained / total) * 100 : 0
-    const grade = getGrade(percentage)
 
     const present = Number(extraMarks.presentDays || 0)
     const absent = Number(extraMarks.absentDays || 0)
@@ -203,6 +201,16 @@ function App() {
       activities: { obtained: Number(extraMarks.activitiesObtained || 0), total: Number(extraMarks.activitiesTotal || 300) },
     }
 
+    const learningPercent = consolidated.learning.total ? (consolidated.learning.obtained / consolidated.learning.total) * 100 : 0
+    const attendancePercent = consolidated.attendance.total ? (consolidated.attendance.obtained / consolidated.attendance.total) * 100 : 0
+    const activitiesPercent = consolidated.activities.total ? (consolidated.activities.obtained / consolidated.activities.total) * 100 : 0
+    const midPercent = midTotal ? (midObtained / midTotal) * 100 : 0
+    const finalPercent = finalTotal ? (finalObtained / finalTotal) * 100 : 0
+
+    const percentage = (learningPercent * 0.10) + (attendancePercent * 0.10) + (activitiesPercent * 0.10) + (midPercent * 0.30) + (finalPercent * 0.40)
+    const weightedObtained = Number(percentage.toFixed(2))
+    const grade = getGrade(weightedObtained)
+
     const record = {
       id: `${Date.now()}-${student.roll}`,
       ...student,
@@ -211,9 +219,16 @@ function App() {
       sectionColor: sectionConfig.color,
       sectionLight: sectionConfig.light,
       consolidated,
-      obtained,
-      total,
-      percentage: Number(percentage.toFixed(2)),
+      consolidatedBreakdown: {
+        learning: { weight: 10, obtained: consolidated.learning.obtained, total: consolidated.learning.total, percentage: learningPercent, contribution: learningPercent * 0.10 },
+        attendance: { weight: 10, obtained: consolidated.attendance.obtained, total: consolidated.attendance.total, percentage: attendancePercent, contribution: attendancePercent * 0.10 },
+        activities: { weight: 10, obtained: consolidated.activities.obtained, total: consolidated.activities.total, percentage: activitiesPercent, contribution: activitiesPercent * 0.10 },
+        mid: { weight: 30, obtained: midObtained, total: midTotal, percentage: midPercent, contribution: midPercent * 0.30 },
+        final: { weight: 40, obtained: finalObtained, total: finalTotal, percentage: finalPercent, contribution: finalPercent * 0.40 },
+      },
+      obtained: weightedObtained,
+      total: 100,
+      percentage: weightedObtained,
       ...grade,
       attendance,
       presentDays: present,
@@ -349,6 +364,22 @@ function App() {
   }), { net: 0, paid: 0, due: 0 })
 
   const activeSection = getSectionConfig(student.className)
+
+  const getWeightedBreakdown = (record) => {
+    if (record.consolidatedBreakdown) return record.consolidatedBreakdown
+    const learning = record.consolidated?.learning || { obtained: 0, total: 300 }
+    const attendance = record.consolidated?.attendance || { obtained: 0, total: 138 }
+    const activities = record.consolidated?.activities || { obtained: 0, total: 300 }
+    const mid = (record.subjects || []).reduce((sum, item) => sum + Number(item.mid || 0), 0)
+    const midTotal = (record.subjects || []).reduce((sum, item) => sum + Number(item.midTotal || 0), 0)
+    const final = (record.subjects || []).reduce((sum, item) => sum + Number(item.final || 0), 0)
+    const finalTotal = (record.subjects || []).reduce((sum, item) => sum + Number(item.finalTotal || 0), 0)
+    const make = (item, weight) => { const percentage = item.total ? (item.obtained / item.total) * 100 : 0; return { ...item, weight, percentage, contribution: percentage * weight / 100 } }
+    return {
+      learning: make(learning, 10), attendance: make(attendance, 10), activities: make(activities, 10),
+      mid: make({ obtained: mid, total: midTotal }, 30), final: make({ obtained: final, total: finalTotal }, 40),
+    }
+  }
 
   return (
     <>
@@ -568,9 +599,14 @@ function App() {
                 <header className="report-header"><img src="/melrose-logo.svg" alt="Melrose Public School crest" /><div><h3>Melrose Public School</h3><p>Innovating Education</p></div><div className="report-term"><span>{selectedResult.term}</span><strong>Result Card</strong></div></header>
                 <div className="report-section-name" style={{ color: selectedResult.sectionColor || getSectionConfig(selectedResult.className).color }}>{selectedResult.section || getSectionConfig(selectedResult.className).section}</div>
                 <div className="report-meta"><div><span>Student Name</span><strong>{selectedResult.name}</strong></div><div><span>Roll Number</span><strong>{selectedResult.roll}</strong></div><div><span>Father's Name</span><strong>{selectedResult.father || '—'}</strong></div><div><span>Class</span><strong>{selectedResult.className}</strong></div><div><span>Session</span><strong>{selectedResult.session}</strong></div></div>
-                <table className="consolidated-table"><thead><tr><th>Assessment</th><th>Total</th><th>Obtained</th><th>Percentage</th></tr></thead><tbody>{[['Learning Assessment', selectedResult.consolidated.learning], ['Yearly Attendance', selectedResult.consolidated.attendance], ['Activities', selectedResult.consolidated.activities]].map(([label, value]) => <tr key={label}><td>{label}</td><td>{value.total}</td><td>{value.obtained}</td><td>{value.total ? ((value.obtained/value.total)*100).toFixed(1) : '0'}%</td></tr>)}</tbody></table>
+                {(() => {
+                  const breakdown = getWeightedBreakdown(selectedResult)
+                  const rows = [['Learning Assessment', breakdown.learning], ['Yearly Attendance', breakdown.attendance], ['Activities', breakdown.activities], ['Mid Term Examination', breakdown.mid], ['Final Term Examination', breakdown.final]]
+                  const weightedPercentage = rows.reduce((sum, [, value]) => sum + Number(value.contribution || 0), 0)
+                  return <><table className="consolidated-table"><thead><tr><th>Assessment</th><th>Total</th><th>Obtained</th><th>Percentage</th><th>Weight</th><th>Weighted Marks</th></tr></thead><tbody>{rows.map(([label, value]) => <tr key={label}><td>{label}</td><td>{Number(value.total || 0).toFixed(2)}</td><td>{Number(value.obtained || 0).toFixed(2)}</td><td>{Number(value.percentage || 0).toFixed(2)}%</td><td>{value.weight}%</td><td>{Number(value.contribution || 0).toFixed(2)}</td></tr>)}</tbody></table><div className="weighted-grand-total"><span>Grand Total</span><strong>{weightedPercentage.toFixed(2)} / 100</strong><span>Percentage</span><strong>{weightedPercentage.toFixed(2)}%</strong><span>Grade</span><strong>{getGrade(weightedPercentage).grade}</strong></div></>
+                })()}
                 <table className="report-table"><thead><tr><th>Subject</th><th>Mid Term</th><th>Final Term</th><th>Obtained</th><th>Total</th><th>Percentage</th><th>Remarks</th></tr></thead><tbody>{selectedResult.subjects.map((item) => { const subjectPercent = item.total ? (item.obtained / item.total) * 100 : 0; return <tr key={item.name}><td>{item.name}</td><td>{item.mid}/{item.midTotal}</td><td>{item.final}/{item.finalTotal}</td><td>{item.obtained}</td><td>{item.total}</td><td>{subjectPercent.toFixed(1)}%</td><td>{getGrade(subjectPercent).remarks}</td></tr> })}</tbody></table>
-                <div className="report-summary"><div><span>Grand Total</span><strong>{selectedResult.obtained} / {selectedResult.total}</strong></div><div><span>Percentage</span><strong>{selectedResult.percentage}%</strong></div><div><span>Grade</span><strong>{selectedResult.grade}</strong></div><div><span>Attendance</span><strong>{selectedResult.attendance}</strong></div></div>
+                <div className="report-summary"><div><span>Mid Term</span><strong>{getWeightedBreakdown(selectedResult).mid.obtained} / {getWeightedBreakdown(selectedResult).mid.total}</strong></div><div><span>Final Term</span><strong>{getWeightedBreakdown(selectedResult).final.obtained} / {getWeightedBreakdown(selectedResult).final.total}</strong></div><div><span>Weighted Percentage</span><strong>{selectedResult.percentage}%</strong></div><div><span>Attendance</span><strong>{selectedResult.attendance}</strong></div></div>
                 <footer className="report-footer"><span>Class Teacher's Sign</span><span>Principal's Sign</span></footer>
               </div>
               <button type="button" className="button primary print-button" onClick={() => window.print()}>Print Result Card</button>
